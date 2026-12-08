@@ -1,6 +1,6 @@
 // Minimal service worker so the app can be installed. It caches only the app shell;
 // the form and the points always load live from Google.
-const CACHE = 'cetele-v1';
+const CACHE = 'cetele-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
