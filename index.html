@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Öğretmen Çetele</title>
+<meta name="theme-color" content="#1f4e79">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Çetele">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f3f6fa;color:#1d2733;display:flex;flex-direction:column}
+  header{background:#1f4e79;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+  header img{width:32px;height:32px;border-radius:8px}
+  header h1{font-size:18px;font-weight:600;flex:1}
+  header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer}
+  main{flex:1;position:relative;min-height:0}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+  .hide{display:none}
+  nav{display:flex;background:#fff;border-top:1px solid #dde3ea;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;border:0;background:none;padding:10px 0 8px;font-size:13px;color:#6b7785;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:56px}
+  nav button span{font-size:22px;line-height:1}
+  nav button.on{color:#1f4e79;font-weight:700}
+  nav button.on span{transform:scale(1.1)}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="">
+  <h1 id="title">Daily Entry</h1>
+  <button id="reload" type="button">↻ Refresh</button>
+</header>
+<main>
+  <iframe id="f-entry" title="Daily entry"
+    src="https://docs.google.com/forms/d/1WdAGGb7xfdyuIV4m-NdkT4rJQKpyVsR7zUh8zac8isE/viewform?embedded=true"></iframe>
+  <iframe id="f-points" class="hide" title="My points" loading="lazy"
+    data-src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTox6e35Z1EmnP93L5ykAR2Hacj7IhzDIN6eSfwMN28mqk3m0Z2Bxp3EJQiHoef7G6ISSV3ZKrPs84o/pubhtml?gid=1337022962&single=true&widget=false&headers=false&chrome=false"></iframe>
+</main>
+<nav>
+  <button id="t-entry" class="on" type="button"><span>📝</span>Daily Entry</button>
+  <button id="t-points" type="button"><span>📊</span>My Points</button>
+</nav>
+<script>
+{
+  const entry = document.getElementById('f-entry');
+  const points = document.getElementById('f-points');
+  const tE = document.getElementById('t-entry');
+  const tP = document.getElementById('t-points');
+  const title = document.getElementById('title');
+
+  function loadPoints(force) {
+    const base = points.dataset.src;
+    if (force || !points.src) points.src = base + '&t=' + Date.now();
+  }
+  function show(which) {
+    const isEntry = which === 'entry';
+    entry.classList.toggle('hide', !isEntry);
+    points.classList.toggle('hide', isEntry);
+    tE.classList.toggle('on', isEntry);
+    tP.classList.toggle('on', !isEntry);
+    title.textContent = isEntry ? 'Daily Entry' : 'My Points';
+    if (!isEntry) loadPoints(true);
+    try { history.replaceState(null, '', isEntry ? '#entry' : '#points'); } catch (e) {}
+  }
+  tE.addEventListener('click', () => show('entry'));
+  tP.addEventListener('click', () => show('points'));
+  document.getElementById('reload').addEventListener('click', () => {
+    if (points.classList.contains('hide')) entry.src = entry.src;
+    else loadPoints(true);
+  });
+  if (location.hash === '#points') show('points');
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+</script>
+</body>
+</html>
